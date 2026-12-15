@@ -1,33 +1,158 @@
-﻿@{
-    ViewBag.Title = "Home Page";
+﻿@model ShopZone.Web.Models.ViewModels.HomeIndexViewModel
+@{
+    ViewBag.Title = "Online Shopping in Pakistan — Mobiles, Electronics, Fashion & More";
 }
 
-<main>
-    <section class="row" aria-labelledby="aspnetTitle">
-        <h1 id="title">ASP.NET</h1>
-        <p class="lead">ASP.NET is a free web framework for building great Web sites and Web applications using HTML, CSS and JavaScript.</p>
-        <p><a href="https://asp.net" class="btn btn-primary btn-md">Learn more &raquo;</a></p>
-    </section>
-
-    <div class="row">
-        <section class="col-md-4" aria-labelledby="gettingStartedTitle">
-            <h2 id="gettingStartedTitle">Getting started</h2>
-            <p>
-                ASP.NET MVC gives you a powerful, patterns-based way to build dynamic websites that
-                enables a clean separation of concerns and gives you full control over markup
-                for enjoyable, agile development.
-            </p>
-            <p><a class="btn btn-outline-dark" href="https://go.microsoft.com/fwlink/?LinkId=301865">Learn more &raquo;</a></p>
-        </section>
-        <section class="col-md-4" aria-labelledby="librariesTitle">
-            <h2 id="librariesTitle">Get more libraries</h2>
-            <p>NuGet is a free Visual Studio extension that makes it easy to add, remove, and update libraries and tools in Visual Studio projects.</p>
-            <p><a class="btn btn-outline-dark" href="https://go.microsoft.com/fwlink/?LinkId=301866">Learn more &raquo;</a></p>
-        </section>
-        <section class="col-md-4" aria-labelledby="hostingTitle">
-            <h2 id="hostingTitle">Web Hosting</h2>
-            <p>You can easily find a web hosting company that offers the right mix of features and price for your applications.</p>
-            <p><a class="btn btn-outline-dark" href="https://go.microsoft.com/fwlink/?LinkId=301867">Learn more &raquo;</a></p>
-        </section>
+<!-- Hero Promotional Carousel -->
+<section class="bg-white border-bottom">
+    <div class="container py-3">
+        @if (Model.HeroBanners.Any())
+        {
+            <div id="szHeroCarousel" class="carousel slide rounded-4 overflow-hidden shadow-sm" data-bs-ride="carousel">
+                <div class="carousel-indicators">
+                    @for (int i = 0; i < Model.HeroBanners.Count; i++)
+                    {
+                        <button type="button" data-bs-target="#szHeroCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-label="Slide @(i + 1)"></button>
+                    }
+                </div>
+                <div class="carousel-inner">
+                    @for (int i = 0; i < Model.HeroBanners.Count; i++)
+                    {
+                        var banner = Model.HeroBanners[i];
+                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                            <a href="@(string.IsNullOrEmpty(banner.TargetUrl) ? "#" : banner.TargetUrl)">
+                                <img src="@banner.ImageUrl" class="d-block w-100" alt="@banner.Title" style="max-height: 360px; object-fit: cover;" />
+                            </a>
+                        </div>
+                    }
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#szHeroCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#szHeroCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
+                </button>
+            </div>
+        }
     </div>
-</main>
+</section>
+
+<!-- Circular / Pill Featured Category Strip (Noon-Style Quick Shortcuts) -->
+<section class="bg-white py-4 border-bottom">
+    <div class="container">
+        <div class="row g-3 justify-content-center text-center">
+            @foreach (var cat in Model.FeaturedCategories)
+            {
+                <div class="col-4 col-sm-3 col-md-2 col-lg">
+                    <a href="@Url.Action("Category", "Catalog", new { slug = cat.Slug })" class="text-decoration-none text-dark d-block">
+                        <div class="mx-auto mb-2 d-flex align-items-center justify-content-center rounded-circle shadow-sm"
+                             style="width: 68px; height: 68px; background-color: #FFFDE0; border: 2px solid #FEEE00;">
+                            <i class="@(string.IsNullOrEmpty(cat.IconClass) ? "bi bi-tag-fill" : cat.IconClass) fs-3 text-dark"></i>
+                        </div>
+                        <span class="fw-bold small d-block lh-sm">@cat.Name</span>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Configurable Homepage Product Sections (Flash Sales, Today's Deals, Best Sellers, Trending, New Arrivals) -->
+<div class="container mt-4">
+    @foreach (var sec in Model.Sections)
+    {
+        <section class="mb-5">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="d-inline-block rounded" style="width: 6px; height: 26px; background-color: #FEEE00;"></span>
+                    <h2 class="h4 fw-extrabold mb-0">@sec.Title</h2>
+                    @if (sec.SectionKey == "FlashSales")
+                    {
+                        <span class="badge bg-danger ms-2"><i class="bi bi-lightning-fill"></i> LIVE</span>
+                    }
+                </div>
+                <a href="@Url.Action("Index", "Catalog")" class="btn btn-outline-dark btn-sm fw-bold">
+                    View All <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+                @foreach (var product in sec.Products)
+                {
+                    <div class="col">
+                        @Html.Partial("_ProductCardPartial", product)
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    <!-- Featured Official Brands -->
+    @if (Model.FeaturedBrands.Any())
+    {
+        <section class="bg-white p-4 rounded-4 border mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h5 fw-bold mb-0">Shop by Top Brands</h3>
+                <a href="@Url.Action("Index", "Catalog")" class="small fw-bold text-dark text-decoration-none">All Brands &rarr;</a>
+            </div>
+            <div class="row row-cols-2 row-cols-sm-3 row-cols-md-6 g-3 text-center">
+                @foreach (var brand in Model.FeaturedBrands)
+                {
+                    <div class="col">
+                        <a href="@Url.Action("Index", "Catalog", new { brandSlug = brand.Slug })"
+                           class="d-flex align-items-center justify-content-center p-3 border rounded-3 text-decoration-none text-dark fw-extrabold bg-light h-100">
+                            @brand.Name
+                        </a>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    <!-- Featured Marketplace Sellers -->
+    @if (Model.FeaturedSellers.Any())
+    {
+        <section class="mb-5">
+            <h3 class="h5 fw-bold mb-3">Verified Marketplace Stores</h3>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+                @foreach (var seller in Model.FeaturedSellers)
+                {
+                    <div class="col">
+                        <div class="bg-white p-3 rounded-3 border h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="fw-bold text-dark">@seller.StoreName</span>
+                                    @if (seller.IsPlatformOwned)
+                                    {
+                                        <span class="sz-express-badge">official</span>
+                                    }
+                                </div>
+                                <p class="text-muted small mb-2">@seller.StoreDescription</p>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
+                                <span class="text-warning fw-bold"><i class="bi bi-star-fill me-1"></i>@seller.RatingAverage.ToString("0.0")</span>
+                                <span class="text-muted">@seller.City</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    <!-- Recently Viewed Products -->
+    @if (Model.RecentlyViewedProducts.Any())
+    {
+        <section class="mb-4">
+            <h3 class="h5 fw-bold mb-3">Recently Viewed</h3>
+            <div class="row row-cols-2 row-cols-md-4 g-3">
+                @foreach (var product in Model.RecentlyViewedProducts)
+                {
+                    <div class="col">
+                        @Html.Partial("_ProductCardPartial", product)
+                    </div>
+                }
+            </div>
+        </section>
+    }
+</div>

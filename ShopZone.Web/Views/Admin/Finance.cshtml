@@ -1,0 +1,82 @@
+﻿
+@model ShopZone.Web.Models.ViewModels.AdminFinanceViewModel
+@using ShopZone.Web.Models.Entities
+@{
+    ViewBag.Title = "Marketplace Finance & Payouts";
+}
+<div class="container py-4">
+    @Html.Partial("_AdminNav")
+
+    <!-- Seller Payout Requests -->
+    <div class="bg-white rounded-4 border shadow-sm p-4 mb-4">
+        <h5 class="fw-bold mb-3">Seller Payout Requests (@Model.Payouts.Count)</h5>
+        @if (!Model.Payouts.Any())
+        {<p class="small text-muted mb-0">No seller payout requests recorded yet.</p>}
+        @foreach (var p in Model.Payouts)
+        {
+            <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom py-2 small gap-2">
+                <div>
+                    <strong>@p.PayoutReference</strong> &mdash; <strong>@p.Seller.StoreName</strong> &bull;
+                    <span class="text-success fw-bold">PKR @p.AmountPkr.ToString("N0")</span>
+                    <div class="text-muted">Bank: @p.BankNameSnapshot | Acct: @p.AccountNumberSnapshot</div>
+                </div>
+                @if (p.Status == PayoutStatus.Pending || p.Status == PayoutStatus.Approved)
+                {
+                    using (Html.BeginForm("ProcessPayout", "Admin", FormMethod.Post, new { @class = "d-flex flex-wrap gap-1 align-items-center" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="payoutId" value="@p.Id" />
+                        <input type="text" name="bankTransferReference" placeholder="IBFT / Transaction Ref" class="form-control form-control-sm" style="width:160px;" />
+                        <select name="newStatus" class="form-select form-select-sm" style="width:120px;">
+                            <option value="@PayoutStatus.Paid">Mark Paid</option>
+                            <option value="@PayoutStatus.Rejected">Reject</option>
+                        </select>
+                        <button type="submit" class="btn sz-btn-yellow btn-sm fw-bold">Process</button>
+                    }
+                }
+                else
+                {
+                    <span class="badge bg-dark">@p.Status @(string.IsNullOrEmpty(p.BankTransferReference) ? "" : $"({p.BankTransferReference})")</span>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Commission Rules -->
+    <div class="bg-white rounded-4 border shadow-sm p-4">
+        <h5 class="fw-bold mb-3">Marketplace Commission Rules</h5>
+        @using (Html.BeginForm("CreateCommissionRule", "Admin", FormMethod.Post, new { @class = "row g-2 align-items-end mb-3" }))
+        {
+            @Html.AntiForgeryToken()
+            <div class="col-md-4">
+                <label class="form-label small fw-bold">Rule Name</label>
+                <input type="text" name="name" required placeholder="e.g., Electronics Standard 8%" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Category (Optional)</label>
+                <select name="categoryId" class="form-select form-select-sm">
+                    <option value="">-- All Categories --</option>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.Id">@c.Name</option>
+}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Commission %</label>
+                <input type="number" step="0.5" min="0" max="100" name="commissionRatePercent" required value="10" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-dark btn-sm w-100">Add Rule</button>
+            </div>
+        }
+
+        @foreach (var r in Model.CommissionRules)
+        {
+            <div class="d-flex justify-content-between small border-bottom py-2">
+                <span><strong>@r.Name</strong> &bull; Category: @(r.Category?.Name ?? "All")</span>
+                <span class="badge bg-warning text-dark fw-bold">@r.CommissionRatePercent%</span>
+            </div>
+        }
+    </div>
+</div>

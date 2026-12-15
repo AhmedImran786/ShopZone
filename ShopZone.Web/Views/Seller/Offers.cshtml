@@ -1,0 +1,89 @@
+﻿
+@model IEnumerable<ShopZone.Web.Models.Entities.SellerOffer>
+@{
+    ViewBag.Title = "Offers & Inventory";
+    var seller = ViewBag.Seller as ShopZone.Web.Models.Entities.Seller;
+    var products = ViewBag.CatalogProducts as IEnumerable<SelectListItem>;
+}
+<div class="container py-4">
+    @Html.Partial("_SellerNav", seller)
+
+    <!-- Add New Offer Form -->
+    <div class="bg-white rounded-4 border shadow-sm p-4 mb-4">
+        <h5 class="fw-bold mb-3">List a Product Offer</h5>
+        @using (Html.BeginForm("CreateOffer", "Seller", FormMethod.Post, new { @class = "row g-2 align-items-end" }))
+        {
+            @Html.AntiForgeryToken()
+            <div class="col-md-4">
+                <label class="form-label small fw-bold">Catalog Product</label>
+                @Html.DropDownList("ProductId", products, new { @class = "form-select form-select-sm" })
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">Seller SKU</label>
+                <input type="text" name="SellerSku" required class="form-control form-control-sm" placeholder="SKU-001" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">Regular (PKR)</label>
+                <input type="number" name="RegularPricePkr" required min="1" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">Sale (PKR)</label>
+                <input type="number" name="SalePricePkr" min="1" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small fw-bold">Stock</label>
+                <input type="number" name="InitialStockQuantity" value="10" min="0" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn sz-btn-yellow btn-sm w-100 fw-bold">Add</button>
+            </div>
+        }
+    </div>
+
+    <!-- Existing Offers Table -->
+    <div class="bg-white rounded-4 border shadow-sm p-4">
+        <h5 class="fw-bold mb-3">My Active &amp; Draft Offers (@Model.Count())</h5>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th>Regular PKR</th>
+                        <th>Sale PKR</th>
+                        <th>On Hand (Reserved)</th>
+                        <th>Active</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var offer in Model)
+                    {
+                        var inv = offer.InventoryItems.FirstOrDefault(iv => !iv.IsDeleted);
+                        int onHand = inv?.QuantityOnHand ?? 0;
+                        int reserved = inv?.ReservedQuantity ?? 0;
+                        <tr>
+                            <td class="fw-semibold">@offer.Product.Name</td>
+                            <td><code>@offer.SellerSku</code></td>
+                            @using (Html.BeginForm("UpdateOfferAndStock", "Seller", FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="offerId" value="@offer.Id" />
+                                <td><input type="number" name="regularPricePkr" value="@offer.RegularPricePkr" class="form-control form-control-sm" style="width:110px;" /></td>
+                                <td><input type="number" name="salePricePkr" value="@offer.SalePricePkr" class="form-control form-control-sm" style="width:110px;" /></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <input type="number" name="newQuantityOnHand" value="@onHand" min="@reserved" class="form-control form-control-sm" style="width:80px;" />
+                                        <span class="text-muted">(@reserved res.)</span>
+                                    </div>
+                                </td>
+                                <td><input type="checkbox" name="isActive" value="true" @(offer.IsActive ? "checked" : "") class="form-check-input" /></td>
+                                <td><button type="submit" class="btn btn-dark btn-sm">Save</button></td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

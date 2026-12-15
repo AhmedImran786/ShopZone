@@ -1,0 +1,136 @@
+﻿@model ShopZone.Web.Models.ViewModels.CartPageViewModel
+@{
+    ViewBag.Title = "Shopping Cart";
+}
+
+<div class="container py-4">
+    <h1 class="h4 fw-bold mb-3">
+        Shopping Cart <span class="text-muted fw-normal fs-6">(@Model.Items.Sum(i => i.Quantity) items)</span>
+    </h1>
+
+    @if (!Model.Items.Any())
+    {
+        <div class="bg-white rounded-4 border shadow-sm p-5 text-center">
+            <i class="bi bi-cart-x fs-1 text-muted"></i>
+            <h4 class="fw-bold mt-3">Your ShopZone cart is empty</h4>
+            <p class="text-muted">Explore smartphones, laptops, fashion, and home deals across Pakistan.</p>
+            <a href="@Url.Action("Index", "Catalog")" class="btn sz-btn-yellow px-4 py-2">Start Shopping</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <!-- Cart Items List -->
+            <div class="col-lg-8">
+                @if (Model.AmountRemainingForFreeShippingPkr > 0)
+                {
+                    <div class="alert alert-warning border-0 shadow-sm small mb-3">
+                        <i class="bi bi-truck me-1"></i>Add <strong>PKR @Model.AmountRemainingForFreeShippingPkr.ToString("N0")</strong> more to unlock <strong>FREE Express Shipping</strong>!
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-success border-0 shadow-sm small mb-3">
+                        <i class="bi bi-check-circle-fill me-1"></i>Your order qualifies for <strong>FREE Shipping</strong>!
+                    </div>
+                }
+
+                @foreach (var item in Model.Items)
+                {
+                    <div class="bg-white rounded-3 border shadow-sm p-3 mb-3">
+                        <div class="row align-items-center g-3">
+                            <div class="col-3 col-sm-2 text-center">
+                                <a href="@Url.Action("Details", "Product", new { slug = item.ProductSlug })">
+                                    <img src="@item.ImageUrl" alt="@item.ProductName" class="img-fluid rounded" style="max-height: 85px; object-fit: contain;" />
+                                </a>
+                            </div>
+                            <div class="col-9 col-sm-6">
+                                <a href="@Url.Action("Details", "Product", new { slug = item.ProductSlug })" class="text-dark text-decoration-none fw-bold d-block mb-1">
+                                    @item.ProductName
+                                </a>
+                                <div class="small text-muted mb-1">
+                                    Sold by <strong class="text-dark">@item.SellerName</strong>
+                                    @if (item.IsExpress)
+                                    {
+                                        <span class="sz-express-badge ms-1">express</span>
+                                    }
+                                </div>
+                                <div class="fw-bold text-dark">PKR @item.UnitPricePkr.ToString("N0") <small class="text-muted fw-normal">each</small></div>
+                            </div>
+                            <div class="col-12 col-sm-4 d-flex flex-sm-column align-items-center align-items-sm-end justify-content-between gap-2">
+                                <span class="fw-extrabold fs-6">PKR @item.LineTotalPkr.ToString("N0")</span>
+
+                                <div class="d-flex align-items-center gap-2">
+                                    @using (Html.BeginForm("UpdateQuantity", "Cart", FormMethod.Post, new { @class = "d-flex align-items-center gap-1" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                        <input type="number" name="quantity" value="@item.Quantity" min="1" max="@item.MaxAvailableStock"
+                                               class="form-control form-control-sm text-center" style="width: 64px;" />
+                                        <button type="submit" class="btn btn-outline-dark btn-sm">Update</button>
+                                    }
+
+                                    @using (Html.BeginForm("RemoveItem", "Cart", FormMethod.Post))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Remove">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Order Summary & Coupon Box -->
+            <div class="col-lg-4">
+                <div class="bg-white rounded-4 border shadow-sm p-4">
+                    <h5 class="fw-bold mb-3">Order Summary</h5>
+
+                    <!-- Coupon Form -->
+                    @using (Html.BeginForm("ApplyCoupon", "Cart", FormMethod.Post, new { @class = "mb-3" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <label class="form-label small fw-bold text-muted">Promo Code (try <code>WELCOME500</code> or <code>ZONE10</code>)</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" name="couponCode" value="@Model.AppliedCouponCode" class="form-control text-uppercase" placeholder="Enter coupon code" />
+                            <button type="submit" class="btn btn-dark fw-bold">Apply</button>
+                        </div>
+                    }
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-muted">Subtotal</span>
+                        <span class="fw-semibold">PKR @Model.SubtotalPkr.ToString("N0")</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-muted">Shipping Fee</span>
+                        <span class="fw-semibold text-success">@(Model.ShippingFeePkr == 0 ? "FREE" : $"PKR {Model.ShippingFeePkr:N0}")</span>
+                    </div>
+                    @if (Model.CouponDiscountPkr > 0)
+                    {
+                        <div class="d-flex justify-content-between small text-success mb-2">
+                            <span>Coupon Discount (@Model.AppliedCouponCode)</span>
+                            <span class="fw-bold">- PKR @Model.CouponDiscountPkr.ToString("N0")</span>
+                        </div>
+                    }
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="fw-bold fs-6">Total (PKR)</span>
+                        <span class="fw-extrabold fs-4 text-dark">PKR @Model.GrandTotalPkr.ToString("N0")</span>
+                    </div>
+
+                    <a href="@Url.Action("Index", "Checkout")" class="btn sz-btn-yellow w-100 fw-bold py-2">
+                        PROCEED TO CHECKOUT <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

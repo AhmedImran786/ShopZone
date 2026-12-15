@@ -1,0 +1,62 @@
+﻿@model IEnumerable<ShopZone.Web.Models.Entities.Seller>
+@using ShopZone.Web.Models.Entities
+@{
+    ViewBag.Title = "Manage Sellers";
+}
+<div class="container py-4">
+    @Html.Partial("_AdminNav")
+
+    <div class="bg-white rounded-4 border shadow-sm p-4">
+        <h5 class="fw-bold mb-3">Marketplace Sellers (@Model.Count())</h5>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Store</th>
+                        <th>City / NTN</th>
+                        <th>Offers</th>
+                        <th>Commission %</th>
+                        <th>Featured</th>
+                        <th>Approval Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@s.StoreName</strong>
+                                @if (s.IsPlatformOwned)
+                                {<span class="badge bg-warning text-dark ms-1">Platform</span>}
+                                <div class="text-muted">@s.LegalBusinessName &bull; @s.ContactEmail</div>
+                            </td>
+                            <td>@s.City <div class="text-muted">@(s.TaxRegistrationNumber ?? "No NTN")</div></td>
+                            <td>@s.Offers.Count(o => !o.IsDeleted)</td>
+                            @using (Html.BeginForm("UpdateSellerStatus", "Admin", FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="sellerId" value="@s.Id" />
+                                <td>
+                                    <input type="number" step="0.5" name="customCommissionRate" value="@s.CustomCommissionRate" placeholder="Default" class="form-control form-control-sm" style="width:90px;" />
+                                </td>
+                                <td>
+                                    <input type="checkbox" name="isFeatured" value="true" @(s.IsFeatured ? "checked" : "") class="form-check-input" />
+                                </td>
+                                <td>
+                                    <select name="status" class="form-select form-select-sm" style="width:140px;">
+                                        <option value="@SellerApprovalStatus.Pending" @(s.ApprovalStatus == SellerApprovalStatus.Pending ? "selected" : "")>Pending</option>
+                                        <option value="@SellerApprovalStatus.Approved" @(s.ApprovalStatus == SellerApprovalStatus.Approved ? "selected" : "")>Approved</option>
+                                        <option value="@SellerApprovalStatus.Rejected" @(s.ApprovalStatus == SellerApprovalStatus.Rejected ? "selected" : "")>Rejected</option>
+                                        <option value="@SellerApprovalStatus.Suspended" @(s.ApprovalStatus == SellerApprovalStatus.Suspended ? "selected" : "")>Suspended</option>
+                                    </select>
+                                </td>
+                                <td><button type="submit" class="btn btn-dark btn-sm">Save</button></td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

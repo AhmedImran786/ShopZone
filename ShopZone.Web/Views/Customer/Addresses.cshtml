@@ -1,0 +1,101 @@
+﻿@model IEnumerable<ShopZone.Web.Models.Entities.CustomerAddress>
+@{
+    ViewBag.Title = "Saved Addresses";
+    string[] cities = { "Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Multan", "Peshawar", "Quetta", "Sialkot" };
+    string[] provinces = { "Sindh", "Punjab", "Islamabad Capital Territory", "Khyber Pakhtunkhwa", "Balochistan", "Gilgit-Baltistan", "Azad Kashmir" };
+}
+<div class="container py-4">
+    <h1 class="h4 fw-bold mb-4">My Delivery Addresses</h1>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="bg-white rounded-4 border shadow-sm p-4">
+                <h5 class="fw-bold mb-3">Add New Address</h5>
+                @using (Html.BeginForm("SaveAddress", "Customer", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="row g-2 mb-2">
+                        <div class="col-4">
+                            <label class="form-label small fw-bold">Label</label>
+                            <select name="Label" class="form-select form-select-sm">
+                                <option value="Home">Home</option>
+                                <option value="Office">Office</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-8">
+                            <label class="form-label small fw-bold">Recipient Name *</label>
+                            <input type="text" name="RecipientName" required class="form-control form-control-sm" />
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Mobile Phone *</label>
+                        <input type="text" name="RecipientPhone" required placeholder="03XX-XXXXXXX" class="form-control form-control-sm" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Street Address / House / Flat *</label>
+                        <input type="text" name="AddressLine1" required class="form-control form-control-sm" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Area / Block / Sector</label>
+                        <input type="text" name="AddressLine2" class="form-control form-control-sm" />
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">City *</label>
+                            <select name="City" class="form-select form-select-sm">
+                                @foreach (var c in cities)
+                                {
+                                    <option value="@c">@c</option>
+}
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Province *</label>
+                            <select name="Province" class="form-select form-select-sm">
+                                @foreach (var p in provinces)
+                                {
+                                    <option value="@p">@p</option>
+}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-check my-3">
+                        <input class="form-check-input" type="checkbox" name="IsDefault" value="true" id="chkDef" checked />
+                        <label class="form-check-label small" for="chkDef">Set as default delivery address</label>
+                    </div>
+                    <button type="submit" class="btn sz-btn-yellow fw-bold px-4">Save Address</button>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            @if (!Model.Any())
+            {
+                <div class="bg-white rounded-4 border p-4 text-center text-muted">No saved addresses yet.</div>
+            }
+            @foreach (var addr in Model)
+            {
+                <div class="bg-white rounded-3 border shadow-sm p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <div>
+                            <span class="badge bg-dark text-warning me-1">@addr.Label</span>
+                            <strong>@addr.RecipientName</strong>
+                            @if (addr.IsDefaultShipping)
+                            {
+                                <span class="badge bg-success ms-1">Default</span>
+                            }
+                        </div>
+                        @using (Html.BeginForm("DeleteAddress", "Customer", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@addr.Id" />
+                            <button type="submit" class="btn btn-link text-danger btn-sm p-0">Delete</button>
+                        }
+                    </div>
+                    <p class="small text-muted mb-1">@addr.StreetAddress @addr.AreaOrSector, @addr.City, @addr.Province</p>
+                    <small class="text-dark"><i class="bi bi-telephone me-1"></i>@addr.PhoneNumber</small>
+                </div>
+            }
+        </div>
+    </div>
+</div>

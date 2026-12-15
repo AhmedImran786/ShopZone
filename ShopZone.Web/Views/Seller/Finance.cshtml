@@ -1,0 +1,79 @@
+﻿@model ShopZone.Web.Models.ViewModels.SellerFinanceViewModel
+@{
+    ViewBag.Title = "Finance & Returns";
+}
+<div class="container py-4">
+    @Html.Partial("_SellerNav", Model.Seller)
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-5">
+            <div class="bg-white rounded-4 border shadow-sm p-4 h-100">
+                <h5 class="fw-bold mb-2">Available Payout Balance</h5>
+                <div class="fs-2 fw-extrabold text-success mb-3">PKR @Model.AvailableBalancePkr.ToString("N0")</div>
+                @using (Html.BeginForm("RequestPayout", "Seller", FormMethod.Post, new { @class = "d-flex gap-2" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="number" name="amountPkr" min="100" max="@Model.AvailableBalancePkr" value="@Model.AvailableBalancePkr" class="form-control form-control-sm" />
+                    <button type="submit" class="btn sz-btn-yellow btn-sm fw-bold px-3">Withdraw</button>
+                }
+                <small class="text-muted d-block mt-2">Bank: @(Model.Seller.BankName ?? "Not set") (@(Model.Seller.AccountNumber ?? "-"))</small>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="bg-white rounded-4 border shadow-sm p-4 h-100">
+                <h5 class="fw-bold mb-3">Payout History</h5>
+                @if (!Model.Payouts.Any())
+                {<p class="small text-muted mb-0">No payout requests yet.</p>}
+                @foreach (var p in Model.Payouts)
+                {
+                    <div class="d-flex justify-content-between small border-bottom py-2">
+                        <span><strong>@p.PayoutReference</strong> &bull; @p.CreatedAt.ToString("dd MMM yyyy")</span>
+                        <span><strong>PKR @p.AmountPkr.ToString("N0")</strong> <span class="badge bg-secondary ms-1">@p.Status</span></span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Return Requests -->
+    <div class="bg-white rounded-4 border shadow-sm p-4 mb-4">
+        <h5 class="fw-bold mb-3">Customer Return Requests (@Model.ReturnRequests.Count)</h5>
+        @foreach (var ret in Model.ReturnRequests)
+        {
+            <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom py-2 small gap-2">
+                <div>
+                    <strong>@ret.ReturnNumber</strong> (Order @ret.Order.OrderNumber) &mdash; @ret.Reason (Refund: <strong>PKR @ret.RefundAmountPkr.ToString("N0")</strong>)
+                </div>
+                @if (ret.Status == "Requested")
+                {
+                    using (Html.BeginForm("ResolveReturn", "Seller", FormMethod.Post, new { @class = "d-flex gap-1" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnId" value="@ret.Id" />
+                        <input type="text" name="notes" placeholder="Notes" class="form-control form-control-sm" style="width:140px;" />
+                        <button type="submit" name="decision" value="Approve" class="btn btn-success btn-sm">Approve</button>
+                        <button type="submit" name="decision" value="Reject" class="btn btn-outline-danger btn-sm">Reject</button>
+                    }
+                }
+                else
+                {
+                    <span class="badge bg-dark">@ret.Status</span>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Ledger Entries -->
+    <div class="bg-white rounded-4 border shadow-sm p-4">
+        <h5 class="fw-bold mb-3">Financial Ledger</h5>
+        @foreach (var entry in Model.LedgerEntries)
+        {
+            <div class="d-flex justify-content-between small border-bottom py-2">
+                <span><span class="badge bg-light text-dark border me-1">@entry.EntryType</span> @entry.Description</span>
+                <span class="@(entry.CreditPkr > 0 ? "text-success fw-bold" : "text-danger fw-bold")">
+                    @(entry.CreditPkr > 0 ? $"+ PKR {entry.CreditPkr:N0}" : $"- PKR {entry.DebitPkr:N0}")
+                </span>
+            </div>
+        }
+    </div>
+</div>

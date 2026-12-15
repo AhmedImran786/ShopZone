@@ -1,0 +1,79 @@
+﻿@model ShopZone.Web.Models.ViewModels.ProductCompareViewModel
+@{
+    ViewBag.Title = "Compare Products";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 fw-bold mb-0">Product Comparison</h1>
+        <a href="@Url.Action("Index", "Catalog")" class="btn btn-outline-dark btn-sm">Back to Catalogue</a>
+    </div>
+
+    @if (!Model.Products.Any())
+    {
+        <div class="bg-white p-5 rounded-3 border text-center">
+            <p class="text-muted mb-3">Select up to 4 products from product detail pages to compare specifications side by side.</p>
+            <a href="@Url.Action("Index", "Catalog")" class="btn sz-btn-yellow">Explore Products</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive bg-white rounded-3 border shadow-sm">
+            <table class="table table-bordered align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 180px;">Feature</th>
+                        @foreach (var p in Model.Products)
+                        {
+                            var img = p.Images.FirstOrDefault(i => i.IsPrimary) ?? p.Images.FirstOrDefault();
+                            <th class="text-center">
+                                <img src="@(img?.ImageUrl ?? "https://placehold.co/200x200")" alt="@p.Name" style="height: 110px; object-fit: contain;" class="mb-2 d-block mx-auto" />
+                                <a href="@Url.Action("Details", "Product", new { slug = p.Slug })" class="text-dark text-decoration-none small fw-bold">@p.Name</a>
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th>Best Price (PKR)</th>
+                        @foreach (var p in Model.Products)
+                        {
+                            var bestOffer = p.SellerOffers.Where(o => o.IsActive).OrderBy(o => o.EffectivePricePkr).FirstOrDefault();
+                            <td class="text-center fw-bold text-dark">
+                                PKR @(bestOffer != null ? bestOffer.EffectivePricePkr.ToString("N0") : p.BasePricePkr.ToString("N0"))
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        <th>Brand</th>
+                        @foreach (var p in Model.Products)
+                        {
+                            <td class="text-center">@(p.Brand?.Name ?? "—")</td>
+                        }
+                    </tr>
+                    <tr>
+                        <th>Category</th>
+                        @foreach (var p in Model.Products)
+                        {
+                            <td class="text-center">@(p.Category?.Name ?? "—")</td>
+                        }
+                    </tr>
+                    <tr>
+                        <th>Rating</th>
+                        @foreach (var p in Model.Products)
+                        {
+                            <td class="text-center">@p.AverageRating.ToString("0.0") ★ (@p.ReviewCount reviews)</td>
+                        }
+                    </tr>
+                    <tr>
+                        <th>SKU</th>
+                        @foreach (var p in Model.Products)
+                        {
+                            <td class="text-center small text-muted">@p.MasterSku</td>
+                        }
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

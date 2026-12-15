@@ -1,0 +1,59 @@
+﻿@model IEnumerable<ShopZone.Web.Models.Entities.Shipment>
+@using ShopZone.Web.Models.Entities
+@{
+    ViewBag.Title = "Shipment Fulfillment";
+    var seller = ViewBag.Seller as Seller;
+}
+<div class="container py-4">
+    @Html.Partial("_SellerNav", seller)
+
+    <h4 class="fw-bold mb-3">Order Shipments (@Model.Count())</h4>
+    @foreach (var ship in Model)
+    {
+        <div class="bg-white rounded-4 border shadow-sm p-4 mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3">
+                <div>
+                    <strong>@ship.ShipmentNumber</strong> &bull; Order <code>@ship.Order.OrderNumber</code>
+                    <div class="small text-muted">Deliver to: @ship.Order.ShippingRecipientName (@ship.Order.ShippingPhone) &mdash; @ship.Order.ShippingAddressLine, @ship.Order.ShippingCity</div>
+                </div>
+                <span class="badge bg-dark text-warning fs-6">@ship.Status</span>
+            </div>
+
+            <div class="mb-3 small">
+                @foreach (var item in ship.Items)
+                {
+                    <div>&bull; <strong>@item.ProductNameSnapshot</strong> (SKU: @item.SkuSnapshot) &times; @item.Quantity &mdash; Net Earnings: <strong>PKR @item.SellerNetEarningsPkr.ToString("N0")</strong></div>
+                }
+            </div>
+
+            @if (ship.Status != OrderStatus.Cancelled && ship.Status != OrderStatus.Delivered)
+            {
+                using (Html.BeginForm("UpdateShipmentStatus", "Seller", FormMethod.Post, new { @class = "row g-2 align-items-end" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="shipmentId" value="@ship.Id" />
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Courier</label>
+                        <input type="text" name="courierName" value="@ship.CourierName" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Tracking Number</label>
+                        <input type="text" name="trackingNumber" value="@ship.TrackingNumber" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Next Status</label>
+                        <select name="newStatus" class="form-select form-select-sm">
+                            <option value="@OrderStatus.Confirmed" @(ship.Status == OrderStatus.Confirmed ? "selected" : "")>Confirmed</option>
+                            <option value="@OrderStatus.Packed" @(ship.Status == OrderStatus.Packed ? "selected" : "")>Packed</option>
+                            <option value="@OrderStatus.Shipped" @(ship.Status == OrderStatus.Shipped ? "selected" : "")>Shipped</option>
+                            <option value="@OrderStatus.Delivered" @(ship.Status == OrderStatus.Delivered ? "selected" : "")>Delivered</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn sz-btn-yellow btn-sm w-100 fw-bold">Update Shipment</button>
+                    </div>
+                }
+            }
+        </div>
+    }
+</div>

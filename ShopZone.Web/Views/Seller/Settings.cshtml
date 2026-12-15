@@ -1,0 +1,53 @@
+﻿@model ShopZone.Web.Models.Entities.Seller
+@{
+    ViewBag.Title = "Store Settings";
+}
+<div class="container py-4">
+    @Html.Partial("_SellerNav", Model)
+    <div class="bg-white rounded-4 border shadow-sm p-4">
+        <h5 class="fw-bold mb-3">Store &amp; Bank Payout Settings</h5>
+        @using (Html.BeginForm("Settings", "Seller", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <div class="row g-3 small">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Store Name</label>
+                    @Html.TextBoxFor(m => m.StoreName, new { @class = "form-control form-control-sm" })
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Contact Phone</label>
+                    @Html.TextBoxFor(m => m.ContactPhone, new { @class = "form-control form-control-sm" })
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label fw-bold">Warehouse / Pickup Address</label>
+                    @Html.TextBoxFor(m => m.BusinessAddress, new { @class = "form-control form-control-sm" })
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">City</label>
+                    @Html.TextBoxFor(m => m.City, new { @class = "form-control form-control-sm" })
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">NTN / STRN</label>
+                    @Html.TextBoxFor(m => m.TaxRegistrationNumber, new { @class = "form-control form-control-sm" })
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Bank Name</label>
+                    @Html.TextBoxFor(m => m.BankName, new { @class = "form-control form-control-sm" })
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Account Title</label>
+                    @Html.TextBoxFor(m => m.AccountTitle, new { @class = "form-control form-control-sm" })
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Account Number</label>
+                    @Html.TextBoxFor(m => m.AccountNumber, new { @class = "form-control form-control-sm" })
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">IBAN</label>
+                    @Html.TextBoxFor(m => m.Iban, new { @class = "form-control form-control-sm" })
+                </div>
+            </div>
+            <button type="submit" class="btn sz-btn-yellow fw-bold px-4 mt-4">Save Settings</button>
+        }
+    </div>
+</div>

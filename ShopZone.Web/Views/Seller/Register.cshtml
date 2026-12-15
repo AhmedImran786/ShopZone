@@ -1,0 +1,86 @@
+﻿@model ShopZone.Web.Models.ViewModels.SellerRegistrationViewModel
+@{
+    ViewBag.Title = "Sell on ShopZone";
+    string[] cities = { "Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Multan", "Peshawar", "Quetta", "Sialkot" };
+    string[] provinces = { "Sindh", "Punjab", "Islamabad Capital Territory", "Khyber Pakhtunkhwa", "Balochistan" };
+}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="bg-white rounded-4 border shadow-sm p-4 p-md-5">
+                <span class="badge bg-warning text-dark fw-bold mb-2">SHOPZONE SELLER PARTNER</span>
+                <h1 class="h3 fw-bold mb-2">Open Your Store on ShopZone</h1>
+                <p class="text-muted small mb-4">Reach millions of shoppers across Pakistan with ShopZone Express logistics and transparent weekly payouts.</p>
+
+                @using (Html.BeginForm("Register", "Seller", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger small" })
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.StoreName, new { @class = "form-label small fw-bold" })
+                            @Html.TextBoxFor(m => m.StoreName, new { @class = "form-control form-control-sm", placeholder = "e.g., Karachi Tech Hub" })
+                            @Html.ValidationMessageFor(m => m.StoreName, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.LegalBusinessName, new { @class = "form-label small fw-bold" })
+                            @Html.TextBoxFor(m => m.LegalBusinessName, new { @class = "form-control form-control-sm", placeholder = "Registered Company / Proprietor Name" })
+                            @Html.ValidationMessageFor(m => m.LegalBusinessName, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.ContactEmail, new { @class = "form-label small fw-bold" })
+                            @Html.TextBoxFor(m => m.ContactEmail, new { @class = "form-control form-control-sm" })
+                        </div>
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.ContactPhone, new { @class = "form-label small fw-bold" })
+                            @Html.TextBoxFor(m => m.ContactPhone, new { @class = "form-control form-control-sm", placeholder = "03XX-XXXXXXX" })
+                        </div>
+                        <div class="col-12">
+                            @Html.LabelFor(m => m.BusinessAddress, new { @class = "form-label small fw-bold" })
+                            @Html.TextBoxFor(m => m.BusinessAddress, new { @class = "form-control form-control-sm" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => m.City, new { @class = "form-label small fw-bold" })
+                            <select name="City" class="form-select form-select-sm">
+                                @foreach (var c in cities)
+                                {
+                                    <option value="@c">@c</option>
+}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => m.Province, new { @class = "form-label small fw-bold" })
+                            <select name="Province" class="form-select form-select-sm">
+                                @foreach (var p in provinces)
+                                {
+                                    <option value="@p">@p</option>
+}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => m.TaxRegistrationNumber, new { @class = "form-label small fw-bold" })
+                            @Html.TextBoxFor(m => m.TaxRegistrationNumber, new { @class = "form-control form-control-sm" })
+                        </div>
+
+                        <div class="col-12"><hr class="my-2" /><strong class="small text-uppercase text-muted">Bank Payout Details</strong></div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => m.BankName, new { @class = "form-label small fw-bold" })
+                            @Html.TextBoxFor(m => m.BankName, new { @class = "form-control form-control-sm", placeholder = "Meezan Bank / HBL" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => m.AccountTitle, new { @class = "form-label small fw-bold" })
+                            @Html.TextBoxFor(m => m.AccountTitle, new { @class = "form-control form-control-sm" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => m.AccountNumber, new { @class = "form-label small fw-bold" })
+                            @Html.TextBoxFor(m => m.AccountNumber, new { @class = "form-control form-control-sm" })
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn sz-btn-yellow fw-bold px-4 py-2 mt-4">Submit Seller Application</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>

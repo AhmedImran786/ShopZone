@@ -1,0 +1,433 @@
+﻿@model ShopZone.Web.Models.ViewModels.ProductDetailsViewModel
+@{
+    ViewBag.Title = Model.Product.MetaTitle ?? Model.Product.Name;
+    ViewBag.MetaDescription = Model.Product.MetaDescription ?? Model.Product.ShortDescription;
+    var mainImage = Model.Images.FirstOrDefault()?.ImageUrl ?? "https://placehold.co/600x600/FFFFFF/1E2028?text=ShopZone";
+}
+
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")" class="text-decoration-none text-muted">Home</a></li>
+            @if (Model.Product.Category != null)
+            {
+                <li class="breadcrumb-item">
+                    <a href="@Url.Action("Category", "Catalog", new { slug = Model.Product.Category.Slug })" class="text-decoration-none text-muted">
+                        @Model.Product.Category.Name
+                    </a>
+                </li>
+            }
+            <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">@Model.Product.Name</li>
+        </ol>
+    </nav>
+
+    <!-- Main 3-Column Noon-Style Product Showcase -->
+    <div class="bg-white rounded-4 border shadow-sm p-3 p-lg-4 mb-4">
+        <div class="row g-4">
+            <!-- Column 1: Product Image Gallery -->
+            <div class="col-lg-4">
+                <div class="border rounded-3 p-3 text-center bg-white mb-2">
+                    <img id="szMainProductImg" src="@mainImage" alt="@Model.Product.Name" class="img-fluid" style="max-height: 360px; object-fit: contain;" />
+                </div>
+
+                @if (Model.Images.Count > 1)
+                {
+                    <div class="d-flex gap-2 flex-wrap">
+                        @foreach (var img in Model.Images)
+                        {
+                            <button type="button" class="btn btn-outline-secondary p-1" style="width: 64px; height: 64px;"
+                                    onclick="document.getElementById('szMainProductImg').src='@img.ImageUrl'">
+                                <img src="@img.ImageUrl" alt="@img.AltText" class="img-fluid h-100" style="object-fit: contain;" />
+                            </button>
+                        }
+                    </div>
+                }
+
+                <div class="d-flex gap-2 mt-3">
+                    @using (Html.BeginForm("ToggleWishlist", "Product", FormMethod.Post, new { @class = "flex-grow-1" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@Model.Product.Id" />
+                        <input type="hidden" name="returnUrl" value="@Request.RawUrl" />
+                        <button type="submit" class="btn @(Model.IsInWishlist ? "btn-danger" : "btn-outline-dark") btn-sm w-100 fw-semibold">
+                            <i class="bi @(Model.IsInWishlist ? "bi-heart-fill" : "bi-heart") me-1"></i>
+                            @(Model.IsInWishlist ? "Saved in Wishlist" : "Add to Wishlist")
+                        </button>
+                    }
+                    <a href="@Url.Action("Compare", "Catalog", new { ids = Model.Product.Id })" class="btn btn-outline-secondary btn-sm fw-semibold">
+                        <i class="bi bi-arrow-left-right me-1"></i>Compare
+                    </a>
+                </div>
+            </div>
+
+            <!-- Column 2: Product Info, Rating & Selected Offer Pricing -->
+            <div class="col-lg-5">
+                @if (Model.Product.Brand != null)
+                {
+                    <a href="@Url.Action("Index", "Catalog", new { brandSlug = Model.Product.Brand.Slug })"
+                       class="badge bg-light text-primary border text-decoration-none mb-2">
+                        @Model.Product.Brand.Name
+                    </a>
+                }
+
+                <h1 class="h4 fw-bold text-dark mb-2">@Model.Product.Name</h1>
+
+                <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom small">
+                    <span class="badge bg-success text-white">
+                        <i class="bi bi-star-fill text-warning me-1"></i>@Model.Product.AverageRating.ToString("0.0")
+                    </span>
+                    <a href="#reviews-section" class="text-muted text-decoration-none">@Model.Product.ReviewCount Ratings &amp; Reviews</a>
+                    <span class="text-muted">SKU: <strong>@Model.Product.MasterSku</strong></span>
+                </div>
+
+                @if (Model.SelectedOffer != null)
+                {
+                    <div class="mb-3">
+                        @if (Model.SelectedOffer.DiscountPercent > 0)
+                        {
+                            <div class="text-muted small">
+                                Was: <span class="text-decoration-line-through">PKR @Model.SelectedOffer.RegularPricePkr.ToString("N0")</span>
+                            </div>
+                        }
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="h3 fw-extrabold text-dark mb-0">PKR @Model.SelectedOffer.EffectivePricePkr.ToString("N0")</span>
+                            @if (Model.SelectedOffer.DiscountPercent > 0)
+                            {
+                                <span class="badge bg-danger fw-bold">Save @Model.SelectedOffer.DiscountPercent%</span>
+                            }
+                        </div>
+                        <small class="text-muted">Inclusive of applicable taxes</small>
+                    </div>
+
+                    <div class="p-3 rounded-3 mb-3" style="background-color: #FFFDE0; border: 1px solid #FEEE00;">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            @if (Model.SelectedOffer.IsExpressFulfilled)
+                            {
+                                <span class="sz-express-badge">express</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-dark text-white">Standard Marketplace Delivery</span>
+                            }
+                            <span class="small fw-bold text-success">
+                                @(Model.SelectedOffer.FreeShipping ? "FREE Delivery" : $"Shipping: PKR {Model.SelectedOffer.ShippingFeePkr:N0}")
+                            </span>
+                        </div>
+                        <div class="small text-dark">
+                            Deliver to <strong>@Model.DeliveryCity</strong> in
+                            <strong>@Model.SelectedOffer.EstimatedDeliveryMinDays–@Model.SelectedOffer.EstimatedDeliveryMaxDays business days</strong>
+                        </div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.Product.ShortDescription))
+                {
+                    <p class="text-muted small mb-3">@Model.Product.ShortDescription</p>
+                }
+
+                @if (Model.AllOffers.Count > 1)
+                {
+                    <div class="border rounded-3 p-3 bg-light">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small fw-bold">
+                                <i class="bi bi-shop me-1 text-primary"></i>
+                                Available from @Model.AllOffers.Count sellers starting at
+                                <strong>PKR @Model.AllOffers.Min(o => o.EffectivePricePkr).ToString("N0")</strong>
+                            </span>
+                            <a href="#all-offers" class="btn btn-link btn-sm fw-bold p-0">Compare All</a>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Column 3: Buy Box & Seller Trust Card -->
+            <div class="col-lg-3">
+                @if (Model.SelectedOffer != null)
+                {
+                    <div class="border rounded-3 p-3 bg-light h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="mb-3 pb-2 border-bottom">
+                                <small class="text-muted d-block">Sold by</small>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="fw-bold text-primary">@Model.SelectedOffer.SellerName</span>
+                                    <span class="badge bg-white text-dark border">
+                                        <i class="bi bi-star-fill text-warning me-1"></i>@Model.SelectedOffer.SellerRating.ToString("0.0")
+                                    </span>
+                                </div>
+                                <small class="text-muted">Ships from @Model.SelectedOffer.SellerCity</small>
+                            </div>
+
+                            <div class="mb-3">
+                                @if (Model.SelectedOffer.AvailableStock > 0)
+                                {
+                                    <span class="text-success fw-bold small">
+                                        <i class="bi bi-check-circle-fill me-1"></i>In Stock (@Model.SelectedOffer.AvailableStock available)
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger fw-bold small">
+                                        <i class="bi bi-x-circle-fill me-1"></i>Currently Out of Stock
+                                    </span>
+                                }
+                            </div>
+
+                            @if (Model.SelectedOffer.AvailableStock > 0)
+                            {
+                                using (Html.BeginForm("AddToCart", "Cart", FormMethod.Post))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="sellerOfferId" value="@Model.SelectedOffer.OfferId" />
+
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Quantity</label>
+                                        <select name="quantity" class="form-select form-select-sm">
+                                            @for (int q = 1; q <= Math.Min(Model.SelectedOffer.MaxOrderQuantity, 10); q++)
+                                            {
+                                                <option value="@q">@q</option>
+                                            }
+                                        </select>
+                                    </div>
+
+                                    <button type="submit" class="btn sz-btn-yellow w-100 fw-bold py-2 mb-2">
+                                        <i class="bi bi-cart-plus me-1"></i>ADD TO CART
+                                    </button>
+                                }
+                            }
+                        </div>
+
+                        <div class="pt-3 border-top small text-muted">
+                            <div class="mb-2"><i class="bi bi-shield-check text-success me-2"></i>@(Model.SelectedOffer.WarrantyInfo ?? "ShopZone Buyer Protection")</div>
+                            <div class="mb-2"><i class="bi bi-arrow-counterclockwise text-primary me-2"></i>7-Day Easy Return Policy</div>
+                            <div><i class="bi bi-cash-coin text-dark me-2"></i>Cash on Delivery Available</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- All Competing Seller Offers Comparison Table -->
+    @if (Model.AllOffers.Count > 1)
+    {
+        <section id="all-offers" class="bg-white rounded-4 border shadow-sm p-4 mb-4">
+            <h3 class="h5 fw-bold mb-3">Other Sellers on ShopZone (@Model.AllOffers.Count Offers)</h3>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light small text-uppercase">
+                        <tr>
+                            <th>Seller</th>
+                            <th>Condition &amp; Warranty</th>
+                            <th>Delivery</th>
+                            <th>Price (PKR)</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var offer in Model.AllOffers)
+                        {
+                            <tr class="@(offer.OfferId == Model.SelectedOffer?.OfferId ? "table-warning" : "")">
+                                <td>
+                                    <div class="fw-bold text-dark">
+                                        @offer.SellerName
+                                        @if (offer.IsPlatformOwned)
+                                        {
+                                            <span class="sz-express-badge ms-1">official</span>
+                                        }
+                                    </div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-star-fill text-warning"></i> @offer.SellerRating.ToString("0.0") (@offer.SellerTotalReviews ratings) &bull; @offer.SellerCity
+                                    </small>
+                                </td>
+                                <td class="small">
+                                    <span class="badge bg-light text-dark border">@offer.Condition</span>
+                                    <div class="text-muted mt-1">@(offer.WarrantyInfo ?? "Standard Warranty")</div>
+                                </td>
+                                <td class="small">
+                                    @if (offer.IsExpressFulfilled)
+                                    {
+                                        <span class="sz-express-badge d-block mb-1" style="width: fit-content;">express</span>
+                                    }
+                                    <span>@offer.EstimatedDeliveryMinDays–@offer.EstimatedDeliveryMaxDays days</span>
+                                    <div class="text-success fw-semibold">@(offer.FreeShipping ? "Free Shipping" : $"+ PKR {offer.ShippingFeePkr:N0}")</div>
+                                </td>
+                                <td>
+                                    <span class="fw-extrabold fs-6">PKR @offer.EffectivePricePkr.ToString("N0")</span>
+                                </td>
+                                <td class="text-end">
+                                    @if (offer.AvailableStock > 0)
+                                    {
+                                        using (Html.BeginForm("AddToCart", "Cart", FormMethod.Post, new { @class = "d-inline" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="sellerOfferId" value="@offer.OfferId" />
+                                            <input type="hidden" name="quantity" value="1" />
+                                            <button type="submit" class="btn sz-btn-yellow btn-sm fw-bold">Add to Cart</button>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Out of Stock</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+
+    <!-- Description, Specifications, Reviews & Q&A -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <!-- Description & Specs -->
+            <div class="bg-white rounded-4 border shadow-sm p-4 mb-4">
+                <h3 class="h5 fw-bold mb-3">Product Overview</h3>
+                <div class="text-secondary small">
+                    @Html.Raw(Model.Product.FullDescription)
+                </div>
+
+                @if (Model.Specifications.Any())
+                {
+                    <h4 class="h6 fw-bold mt-4 mb-2">Technical Specifications</h4>
+                    <table class="table table-sm table-striped border small">
+                        <tbody>
+                            @foreach (var spec in Model.Specifications)
+                            {
+                                <tr>
+                                    <th style="width: 35%;">@spec.ProductAttribute.Name</th>
+                                    <td>@spec.Value @spec.ProductAttribute.Unit</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+
+            <!-- Customer Reviews -->
+            <div id="reviews-section" class="bg-white rounded-4 border shadow-sm p-4 mb-4">
+                <h3 class="h5 fw-bold mb-3">Customer Reviews (@Model.Reviews.Count)</h3>
+
+                @if (Request.IsAuthenticated)
+                {
+                    using (Html.BeginForm("SubmitReview", "Product", FormMethod.Post, new { @class = "bg-light p-3 rounded-3 border mb-4" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@Model.Product.Id" />
+                        <input type="hidden" name="slug" value="@Model.Product.Slug" />
+                        <h6 class="fw-bold mb-2">Write a Review</h6>
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-4">
+                                <select name="rating" class="form-select form-select-sm" required>
+                                    <option value="5">5 ★ — Excellent</option>
+                                    <option value="4">4 ★ — Very Good</option>
+                                    <option value="3">3 ★ — Average</option>
+                                    <option value="2">2 ★ — Poor</option>
+                                    <option value="1">1 ★ — Terrible</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <input type="text" name="title" class="form-control form-control-sm" placeholder="Review headline (optional)" />
+                            </div>
+                        </div>
+                        <textarea name="comment" rows="2" class="form-control form-control-sm mb-2" required placeholder="Share your experience with this product..."></textarea>
+                        <button type="submit" class="btn btn-dark btn-sm fw-bold">Submit Review</button>
+                    }
+                }
+                else
+                {
+                    <p class="small text-muted mb-3">
+                        <a href="@Url.Action("Login", "Account", new { returnUrl = Request.RawUrl })" class="fw-bold">Sign in</a> to write a customer review.
+                    </p>
+                }
+
+                @if (!Model.Reviews.Any())
+                {
+                    <p class="text-muted small mb-0">No written reviews yet. Be the first to review this item!</p>
+                }
+                else
+                {
+                    foreach (var review in Model.Reviews)
+                    {
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="badge bg-success me-1">@review.Rating ★</span>
+                                    <strong class="small">@(review.Title ?? "Customer Review")</strong>
+                                    @if (review.IsVerifiedPurchase)
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary ms-1" style="font-size: 0.7rem;">Verified Purchase</span>
+                                    }
+                                </div>
+                                <small class="text-muted">@review.CreatedAt.ToString("dd MMM yyyy")</small>
+                            </div>
+                            <p class="small text-secondary mt-2 mb-1">@review.Comment</p>
+                            <small class="text-muted">By @(review.User?.FullName ?? "ShopZone Customer")</small>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <!-- Product Questions & Answers -->
+        <div class="col-lg-4">
+            <div class="bg-white rounded-4 border shadow-sm p-4">
+                <h3 class="h5 fw-bold mb-3">Questions &amp; Answers</h3>
+
+                @if (Request.IsAuthenticated)
+                {
+                    using (Html.BeginForm("AskQuestion", "Product", FormMethod.Post, new { @class = "mb-3" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@Model.Product.Id" />
+                        <input type="hidden" name="slug" value="@Model.Product.Slug" />
+                        <div class="input-group input-group-sm">
+                            <input type="text" name="questionText" class="form-control" required placeholder="Ask a question about this product..." />
+                            <button type="submit" class="btn btn-dark fw-bold">Ask</button>
+                        </div>
+                    }
+                }
+
+                @if (!Model.Questions.Any())
+                {
+                    <p class="text-muted small mb-0">No questions asked yet.</p>
+                }
+                else
+                {
+                    foreach (var q in Model.Questions)
+                    {
+                        <div class="border-bottom pb-2 mb-2 small">
+                            <div class="fw-bold text-dark">Q: @q.QuestionText</div>
+                            @if (!string.IsNullOrWhiteSpace(q.AnswerText))
+                            {
+                                <div class="text-muted mt-1">A: @q.AnswerText</div>
+                            }
+                            else
+                            {
+                                <div class="text-muted fst-italic mt-1">Awaiting seller response</div>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    @if (Model.RelatedProducts.Any())
+    {
+        <section class="mt-5">
+            <h3 class="h5 fw-bold mb-3">Related Products</h3>
+            <div class="row row-cols-2 row-cols-md-4 g-3">
+                @foreach (var rel in Model.RelatedProducts)
+                {
+                    <div class="col">
+                        @Html.Partial("_ProductCardPartial", rel)
+                    </div>
+                }
+            </div>
+        </section>
+    }
+</div>

@@ -1,0 +1,40 @@
+﻿
+@model IEnumerable<ShopZone.Web.Models.Entities.Order>
+@{
+    ViewBag.Title = "My Orders";
+}
+<div class="container py-4">
+    <h1 class="h4 fw-bold mb-4">My Orders</h1>
+    @if (!Model.Any())
+    {
+        <div class="bg-white rounded-4 border p-5 text-center">
+            <p class="text-muted mb-3">You haven't placed any orders yet.</p>
+            <a href="@Url.Action("Index", "Catalog")" class="btn sz-btn-yellow">Start Shopping</a>
+        </div>
+    }
+    else
+    {
+        foreach (var order in Model)
+        {
+            <div class="bg-white rounded-3 border shadow-sm p-3 mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-2">
+                    <div>
+                        <span class="fw-bold text-primary">#@order.OrderNumber</span>
+                        <span class="text-muted small ms-2">@order.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-dark text-warning">@order.OrderStatus</span>
+                        <span class="badge bg-light text-dark border">@order.PaymentMethod (@order.PaymentStatus)</span>
+                        <strong class="ms-2">PKR @order.GrandTotalPkr.ToString("N0")</strong>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center small">
+                    <span class="text-muted">@order.Items.Count item(s) &bull; Delivering to @order.ShippingCity</span>
+                    <a href="@Url.Action("Details", "Order", new { orderNumber = order.OrderNumber })" class="btn btn-outline-dark btn-sm fw-bold">
+                        View &amp; Track Order
+                    </a>
+                </div>
+            </div>
+        }
+    }
+</div>

@@ -1,0 +1,191 @@
+﻿@model ShopZone.Web.Models.ViewModels.CatalogIndexViewModel
+@{
+    ViewBag.Title = Model.PageTitle;
+    ViewBag.MetaDescription = Model.MetaDescription;
+}
+
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")" class="text-decoration-none text-muted">Home</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Catalog")" class="text-decoration-none text-muted">Catalogue</a></li>
+            @if (Model.ActiveCategory != null)
+            {
+                <li class="breadcrumb-item active fw-semibold text-dark" aria-current="page">@Model.ActiveCategory.Name</li>
+            }
+            else if (Model.ActiveBrand != null)
+            {
+                <li class="breadcrumb-item active fw-semibold text-dark" aria-current="page">@Model.ActiveBrand.Name</li>
+            }
+            else
+            {
+                <li class="breadcrumb-item active fw-semibold text-dark" aria-current="page">@Model.PageTitle</li>
+            }
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Left Faceted Filter Sidebar -->
+        <aside class="col-lg-3">
+            <form action="@Url.Action("Index", "Catalog")" method="get" class="bg-white p-3 rounded-3 border shadow-sm">
+                <input type="hidden" name="q" value="@Model.Filter.q" />
+                <input type="hidden" name="sortBy" value="@Model.Filter.sortBy" />
+
+                <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-sliders me-1"></i>Filters</h6>
+                    <a href="@Url.Action("Index", "Catalog")" class="small text-danger text-decoration-none">Reset All</a>
+                </div>
+
+                <!-- Fulfilment & Deals -->
+                <div class="mb-3 pb-3 border-bottom">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="expressOnly" name="expressOnly" value="true" @(Model.Filter.expressOnly ? "checked" : "") />
+                        <label class="form-check-label small fw-semibold" for="expressOnly">
+                            <span class="sz-express-badge">express</span> Delivery Only
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="dealsOnly" name="dealsOnly" value="true" @(Model.Filter.dealsOnly ? "checked" : "") />
+                        <label class="form-check-label small fw-semibold" for="dealsOnly">
+                            On Sale / Discounted
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Categories -->
+                <div class="mb-3 pb-3 border-bottom">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Category</label>
+                    <select name="categorySlug" class="form-select form-select-sm">
+                        <option value="">All Categories</option>
+                        @foreach (var cat in Model.SidebarCategories)
+                        {
+                            <option value="@cat.Slug" @(Model.Filter.categorySlug == cat.Slug ? "selected" : "")>@cat.Name</option>
+                            foreach (var sub in cat.SubCategories.Where(s => !s.IsDeleted && s.IsActive))
+                            {
+                                <option value="@sub.Slug" @(Model.Filter.categorySlug == sub.Slug ? "selected" : "")>&nbsp;&nbsp;— @sub.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <!-- Brands -->
+                <div class="mb-3 pb-3 border-bottom">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Brand</label>
+                    <select name="brandSlug" class="form-select form-select-sm">
+                        <option value="">All Brands</option>
+                        @foreach (var brand in Model.SidebarBrands)
+                        {
+                            <option value="@brand.Slug" @(Model.Filter.brandSlug == brand.Slug ? "selected" : "")>@brand.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Price Range (PKR) -->
+                <div class="mb-3 pb-3 border-bottom">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Price Range (PKR)</label>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <input type="number" name="minPrice" value="@Model.Filter.minPrice" class="form-control form-control-sm" placeholder="Min PKR" min="0" />
+                        </div>
+                        <div class="col-6">
+                            <input type="number" name="maxPrice" value="@Model.Filter.maxPrice" class="form-control form-control-sm" placeholder="Max PKR" min="0" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Rating -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Minimum Rating</label>
+                    <select name="minRating" class="form-select form-select-sm">
+                        <option value="">Any Rating</option>
+                        <option value="4" @(Model.Filter.minRating == 4 ? "selected" : "")>4★ &amp; Above</option>
+                        <option value="3" @(Model.Filter.minRating == 3 ? "selected" : "")>3★ &amp; Above</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-dark w-100 btn-sm fw-bold">Apply Filters</button>
+            </form>
+        </aside>
+
+        <!-- Main Product Grid -->
+        <div class="col-lg-9">
+            <div class="bg-white p-3 rounded-3 border mb-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                <div>
+                    <h1 class="h5 fw-bold mb-0">@Model.PageTitle</h1>
+                    <small class="text-muted">Showing @Model.Products.Count of @Model.TotalItems results</small>
+                </div>
+
+                <form action="@Url.Action("Index", "Catalog")" method="get" class="d-flex align-items-center gap-2">
+                    <input type="hidden" name="q" value="@Model.Filter.q" />
+                    <input type="hidden" name="categorySlug" value="@Model.Filter.categorySlug" />
+                    <input type="hidden" name="brandSlug" value="@Model.Filter.brandSlug" />
+                    <input type="hidden" name="minPrice" value="@Model.Filter.minPrice" />
+                    <input type="hidden" name="maxPrice" value="@Model.Filter.maxPrice" />
+                    <input type="hidden" name="minRating" value="@Model.Filter.minRating" />
+                    @if (Model.Filter.expressOnly)
+                    {<input type="hidden" name="expressOnly" value="true" />}
+                    @if (Model.Filter.dealsOnly)
+                    {<input type="hidden" name="dealsOnly" value="true" />}
+
+                    <label class="small text-muted text-nowrap mb-0">Sort by:</label>
+                    <select name="sortBy" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="featured" @(Model.Filter.sortBy == "featured" ? "selected" : "")>Featured</option>
+                        <option value="best_selling" @(Model.Filter.sortBy == "best_selling" ? "selected" : "")>Best Selling</option>
+                        <option value="price_asc" @(Model.Filter.sortBy == "price_asc" ? "selected" : "")>Price: Low to High</option>
+                        <option value="price_desc" @(Model.Filter.sortBy == "price_desc" ? "selected" : "")>Price: High to Low</option>
+                        <option value="rating" @(Model.Filter.sortBy == "rating" ? "selected" : "")>Top Customer Rating</option>
+                        <option value="newest" @(Model.Filter.sortBy == "newest" ? "selected" : "")>Newest Arrivals</option>
+                    </select>
+                </form>
+            </div>
+
+            @if (!Model.Products.Any())
+            {
+                <div class="bg-white p-5 rounded-3 border text-center">
+                    <i class="bi bi-search fs-1 text-muted"></i>
+                    <h4 class="fw-bold mt-3">No matching products found</h4>
+                    <p class="text-muted">Try clearing one or more filters or searching with broader keywords.</p>
+                    <a href="@Url.Action("Index", "Catalog")" class="btn sz-btn-yellow px-4">Browse All Products</a>
+                </div>
+            }
+            else
+            {
+                <div class="row row-cols-2 row-cols-md-3 g-3">
+                    @foreach (var product in Model.Products)
+                    {
+                        <div class="col">
+                            @Html.Partial("_ProductCardPartial", product)
+                        </div>
+                    }
+                </div>
+
+                if (Model.TotalPages > 1)
+                {
+                    <nav class="mt-4" aria-label="Catalogue pagination">
+                        <ul class="pagination justify-content-center">
+                            @for (int p = 1; p <= Model.TotalPages; p++)
+                            {
+                                <li class="page-item @(p == Model.CurrentPage ? "active" : "")">
+                                    <a class="page-link"
+                                       href="@Url.Action("Index", "Catalog", new {
+                                           q = Model.Filter.q,
+                                           categorySlug = Model.Filter.categorySlug,
+                                           brandSlug = Model.Filter.brandSlug,
+                                           minPrice = Model.Filter.minPrice,
+                                           maxPrice = Model.Filter.maxPrice,
+                                           minRating = Model.Filter.minRating,
+                                           expressOnly = Model.Filter.expressOnly,
+                                           dealsOnly = Model.Filter.dealsOnly,
+                                           sortBy = Model.Filter.sortBy,
+                                           page = p
+                                       })">@p</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+        </div>
+    </div>
+</div>

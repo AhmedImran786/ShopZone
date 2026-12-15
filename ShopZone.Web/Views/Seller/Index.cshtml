@@ -1,0 +1,77 @@
+﻿@model ShopZone.Web.Models.ViewModels.SellerDashboardViewModel
+@{
+    ViewBag.Title = "Seller Dashboard";
+}
+<div class="container py-4">
+    @Html.Partial("_SellerNav", Model.Seller)
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="bg-white rounded-4 border shadow-sm p-3">
+                <small class="text-muted text-uppercase fw-bold">Net Earnings</small>
+                <div class="fs-4 fw-extrabold text-success mt-1">PKR @Model.TotalNetEarningsPkr.ToString("N0")</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="bg-white rounded-4 border shadow-sm p-3">
+                <small class="text-muted text-uppercase fw-bold">Available Payout</small>
+                <div class="fs-4 fw-extrabold text-dark mt-1">PKR @Model.AvailableBalancePkr.ToString("N0")</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="bg-white rounded-4 border shadow-sm p-3">
+                <small class="text-muted text-uppercase fw-bold">Pending Shipments</small>
+                <div class="fs-4 fw-extrabold text-primary mt-1">@Model.PendingShipmentsCount</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="bg-white rounded-4 border shadow-sm p-3">
+                <small class="text-muted text-uppercase fw-bold">Low Stock Alerts</small>
+                <div class="fs-4 fw-extrabold text-danger mt-1">@Model.LowStockItemsCount</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-4 border shadow-sm p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Recent Shipments to Fulfill</h5>
+            <a href="@Url.Action("Shipments", "Seller")" class="btn btn-sm btn-outline-dark">Manage All Shipments</a>
+        </div>
+        @if (!Model.RecentShipments.Any())
+        {
+            <p class="text-muted small mb-0">No shipments assigned to your store yet.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Shipment #</th>
+                            <th>Order #</th>
+                            <th>Items</th>
+                            <th>City</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.RecentShipments)
+                        {
+                            <tr>
+                                <td class="fw-bold">@s.ShipmentNumber</td>
+                                <td>@s.Order.OrderNumber</td>
+                                <td>@s.Items.Sum(i => i.Quantity) item(s)</td>
+                                <td>@s.Order.ShippingCity</td>
+                                <td><span class="badge bg-warning text-dark">@s.Status</span></td>
+                                <td class="text-end">
+                                    <a href="@Url.Action("Shipments", "Seller")" class="btn btn-sm btn-dark">Fulfill</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

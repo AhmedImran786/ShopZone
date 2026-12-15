@@ -1,0 +1,27 @@
+﻿@{
+    ViewBag.Title = "Track Your Order";
+}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="bg-white rounded-4 border shadow-sm p-4 p-md-5">
+                <h1 class="h4 fw-bold mb-2">Track Your ShopZone Order</h1>
+                <p class="text-muted small mb-4">Enter your Order Number (e.g., <code>SZ-20261216-1234</code>) and checkout email address to view live shipment status.</p>
+
+                @using (Html.BeginForm("Track", "Order", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Order Number</label>
+                        <input type="text" name="orderNumber" required class="form-control text-uppercase" placeholder="SZ-YYYYMMDD-XXXX" />
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">Checkout Email Address</label>
+                        <input type="email" name="email" required class="form-control" placeholder="you@example.com" />
+                    </div>
+                    <button type="submit" class="btn sz-btn-yellow w-100 fw-bold py-2">Track Order</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>

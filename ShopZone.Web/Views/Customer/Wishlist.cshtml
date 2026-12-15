@@ -1,0 +1,23 @@
+﻿@model IEnumerable<ShopZone.Web.Models.ViewModels.ProductCardViewModel>
+@{
+    ViewBag.Title = "My Wishlist";
+}
+<div class="container py-4">
+    <h1 class="h4 fw-bold mb-4">My Wishlist</h1>
+    @if (!Model.Any())
+    {
+        <div class="bg-white rounded-4 border p-5 text-center">
+            <p class="text-muted mb-3">Your wishlist is empty.</p>
+            <a href="@Url.Action("Index", "Catalog")" class="btn sz-btn-yellow">Browse Products</a>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-2 row-cols-md-4 g-3">
+            @foreach (var item in Model)
+            {
+                <div class="col">@Html.Partial("_ProductCardPartial", item)</div>
+            }
+        </div>
+    }
+</div>

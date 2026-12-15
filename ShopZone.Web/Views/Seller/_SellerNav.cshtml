@@ -1,0 +1,21 @@
+﻿
+@model ShopZone.Web.Models.Entities.Seller
+@{
+    string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+}
+<div class="bg-dark text-white rounded-4 p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <span class="badge bg-warning text-dark fw-bold me-2">SELLER CENTER</span>
+        <strong class="fs-5">@Model.StoreName</strong>
+        <span class="badge @(Model.ApprovalStatus.ToString() == "Approved" ? "bg-success" : "bg-secondary") ms-2">
+            @Model.ApprovalStatus
+        </span>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="@Url.Action("Index", "Seller")" class="btn btn-sm @(currentAction == "Index" ? "sz-btn-yellow fw-bold" : "btn-outline-light")">Dashboard</a>
+        <a href="@Url.Action("Offers", "Seller")" class="btn btn-sm @(currentAction == "Offers" ? "sz-btn-yellow fw-bold" : "btn-outline-light")">Offers &amp; Stock</a>
+        <a href="@Url.Action("Shipments", "Seller")" class="btn btn-sm @(currentAction == "Shipments" ? "sz-btn-yellow fw-bold" : "btn-outline-light")">Shipments</a>
+        <a href="@Url.Action("Finance", "Seller")" class="btn btn-sm @(currentAction == "Finance" ? "sz-btn-yellow fw-bold" : "btn-outline-light")">Finance &amp; Returns</a>
+        <a href="@Url.Action("Settings", "Seller")" class="btn btn-sm @(currentAction == "Settings" ? "sz-btn-yellow fw-bold" : "btn-outline-light")">Store Settings</a>
+    </div>
+</div>

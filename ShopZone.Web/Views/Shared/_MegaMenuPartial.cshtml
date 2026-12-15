@@ -1,0 +1,72 @@
+﻿
+@model IEnumerable<ShopZone.Web.Models.ViewModels.MegaMenuCategoryViewModel>
+
+<nav class="sz-cat-bar d-none d-lg-block" aria-label="Category navigation">
+    <div class="container">
+        <ul class="nav align-items-center">
+            <li class="nav-item sz-cat-item dropdown">
+                <a class="nav-link sz-cat-link dropdown-toggle text-primary" href="#" data-bs-toggle="dropdown">
+                    <i class="bi bi-grid-3x3-gap-fill me-1"></i> All Categories
+                </a>
+                <div class="dropdown-menu sz-mega-dropdown">
+                    <div class="row g-3">
+                        @foreach (var cat in Model)
+                        {
+                            <div class="col-md-6">
+                                <a href="@Url.Action("Category", "Catalog", new { slug = cat.Slug })" class="fw-bold text-dark text-decoration-none d-block mb-1">
+                                    @if (!string.IsNullOrEmpty(cat.IconClass))
+                                    {
+                                        <i class="@cat.IconClass me-1 text-warning"></i>
+                                    }
+                                    @cat.Name
+                                </a>
+                                <ul class="list-unstyled ps-3 mb-2">
+                                    @foreach (var sub in cat.SubCategories)
+                                    {
+                                        <li>
+                                            <a href="@Url.Action("Category", "Catalog", new { slug = sub.Slug })" class="text-muted text-decoration-none small d-block py-1">
+                                                @sub.Name
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </li>
+
+            @foreach (var cat in Model)
+            {
+                <li class="nav-item sz-cat-item dropdown">
+                    <a class="nav-link sz-cat-link @(cat.SubCategories.Any() ? "dropdown-toggle" : "")"
+                       href="@Url.Action("Category", "Catalog", new { slug = cat.Slug })">
+                        @cat.Name
+                    </a>
+                    @if (cat.SubCategories.Any())
+                    {
+                        <div class="dropdown-menu sz-mega-dropdown" style="min-width: 340px;">
+                            <h6 class="fw-bold border-bottom pb-2 mb-2">@cat.Name</h6>
+                            <div class="row g-2">
+                                @foreach (var sub in cat.SubCategories)
+                                {
+                                    <div class="col-6">
+                                        <a href="@Url.Action("Category", "Catalog", new { slug = sub.Slug })" class="dropdown-item rounded py-1 px-2 small">
+                                            @sub.Name
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </li>
+            }
+
+            <li class="nav-item ms-auto">
+                <a class="nav-link sz-cat-link text-danger" href="@Url.Action("Index", "Catalog", new { dealsOnly = true })">
+                    <i class="bi bi-lightning-charge-fill me-1"></i>Flash Deals
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>
